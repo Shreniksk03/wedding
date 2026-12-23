@@ -2,15 +2,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { motion } from 'framer-motion';
 
+const CLIP_START_SEC = 0.04;
+const CLIP_END_SEC = 45.04; // 0.04s + 45s
+
 /**
  * Floating Play/Pause pill in the top-right corner.
- * Attempts to play `/audio/romantic-wedding-music.mp3` softly on the user's
- * first tap or scroll interaction, with a gentle Web Audio API harp/piano
- * arpeggio fallback if the audio file is absent or cannot be decoded.
+ * Plays `/audio/romantic-wedding-music.mp3` from 0.04s to 45.04s in a loop,
+ * starting softly on the user's first tap or scroll interaction.
  */
 export const MusicPlayer: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false);
+  const hasInteractedRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const useSynthFallbackRef = useRef(false);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -37,7 +39,6 @@ export const MusicPlayer: React.FC = () => {
         void ctx.resume();
       }
 
-      // Romantic major-7th / add9 harp arpeggio in F major (warm, gentle, low volume)
       const notes = [349.23, 440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 392.0];
       let step = 0;
 
@@ -74,11 +75,16 @@ export const MusicPlayer: React.FC = () => {
 
     if (audioRef.current && !useSynthFallbackRef.current) {
       try {
-        audioRef.current.volume = 0.35;
+        if (
+          audioRef.current.currentTime < CLIP_START_SEC ||
+          audioRef.current.currentTime >= CLIP_END_SEC
+        ) {
+          audioRef.current.currentTime = CLIP_START_SEC;
+        }
+        audioRef.current.volume = 0.45;
         await audioRef.current.play();
         return;
       } catch {
-        // If file missing or blocked, fall back to soft synth
         useSynthFallbackRef.current = true;
       }
     }
@@ -98,7 +104,7 @@ export const MusicPlayer: React.FC = () => {
   };
 
   const togglePlay = () => {
-    setHasInteracted(true);
+    hasInteractedRef.current = true;
     if (isPlaying) {
       pausePlayback();
     } else {
@@ -108,16 +114,43 @@ export const MusicPlayer: React.FC = () => {
 
   useEffect(() => {
     const audio = new Audio('/audio/romantic-wedding-music.mp3');
-    audio.loop = true;
     audio.preload = 'auto';
-    audio.addEventListener('error', () => {
+
+    const handleLoadedMetadata = () => {
+      if (audio.currentTime < CLIP_START_SEC) {
+        audio.currentTime = CLIP_START_SEC;
+      }
+    };
+
+    const handleTimeUpdate = () => {
+      if (audio.currentTime >= CLIP_END_SEC) {
+        audio.currentTime = CLIP_START_SEC;
+        if (isPlayingRef.current) {
+          void audio.play();
+        }
+      }
+    };
+
+    const handleEnded = () => {
+      audio.currentTime = CLIP_START_SEC;
+      if (isPlayingRef.current) {
+        void audio.play();
+      }
+    };
+
+    const handleError = () => {
       useSynthFallbackRef.current = true;
-    });
+    };
+
+    audio.addEventListener('loadedmetadata', handleLoadedMetadata);
+    audio.addEventListener('timeupdate', handleTimeUpdate);
+    audio.addEventListener('ended', handleEnded);
+    audio.addEventListener('error', handleError);
     audioRef.current = audio;
 
     const handleFirstInteraction = () => {
-      if (hasInteracted) return;
-      setHasInteracted(true);
+      if (hasInteractedRef.current) return;
+      hasInteractedRef.current = true;
       void startPlayback();
     };
 
@@ -129,6 +162,10 @@ export const MusicPlayer: React.FC = () => {
       window.removeEventListener('pointerdown', handleFirstInteraction);
       window.removeEventListener('scroll', handleFirstInteraction);
       window.removeEventListener('touchstart', handleFirstInteraction);
+      audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
+      audio.removeEventListener('timeupdate', handleTimeUpdate);
+      audio.removeEventListener('ended', handleEnded);
+      audio.removeEventListener('error', handleError);
       audio.pause();
       stopSynth();
       if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
@@ -144,8 +181,8 @@ export const MusicPlayer: React.FC = () => {
         type="button"
         onClick={togglePlay}
         whileTap={{ scale: 0.94 }}
-        aria-label={isPlaying ? 'Pause romantic music' : 'Play romantic music'}
-        className="flex items-center gap-2 rounded-full border border-[#C5A059]/45 bg-[#FFFDF9]/85 px-3.5 py-1.5 text-[11px] font-medium tracking-[0.14em] text-[#2D2622] uppercase shadow-[0_6px_20px_rgba(45,38,34,0.08)] backdrop-blur-md transition-colors hover:border-[#C5A059]"
+        aria-label={isPlaying ? 'Pause wedding music' : 'Play wedding music'}
+        className="flex items-center gap-2 rounded-full border border-[#C5A059]/45 bg-[#FFFDF9]/85 px-3.5 py-1.5 text-[11px] font-medium tracking-[0.14em] text-[#14213D] uppercase shadow-[0_6px_20px_rgba(20,33,61,0.08)] backdrop-blur-md transition-colors hover:border-[#C5A059]"
       >
         <span className="relative flex h-2 w-2 items-center justify-center">
           {isPlaying && (
@@ -153,14 +190,14 @@ export const MusicPlayer: React.FC = () => {
           )}
           <span
             className={`relative inline-flex h-1.5 w-1.5 rounded-full ${
-              isPlaying ? 'bg-[#C5A059]' : 'bg-[#2D2622]/40'
+              isPlaying ? 'bg-[#C5A059]' : 'bg-[#14213D]/40'
             }`}
           />
         </span>
         {isPlaying ? (
           <Volume2 className="h-3.5 w-3.5 text-[#C5A059]" />
         ) : (
-          <VolumeX className="h-3.5 w-3.5 text-[#2D2622]/60" />
+          <VolumeX className="h-3.5 w-3.5 text-[#14213D]/60" />
         )}
         <span>{isPlaying ? 'Music On' : 'Music Off'}</span>
       </motion.button>

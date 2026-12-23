@@ -15,14 +15,14 @@ interface CalendarEventConfig {
 const EVENTS: CalendarEventConfig[] = [
   {
     id: 'ceremony',
-    title: 'Wedding Ceremony — 24 January 2027',
+    title: 'Wedding Ceremony — 21 January 2027',
     subtitle: 'Borigon Baptist Church',
     googleUrl:
       'https://calendar.google.com/calendar/render?' +
       new URLSearchParams({
         action: 'TEMPLATE',
         text: 'Wedding Ceremony: Sumer & Lynda Varte',
-        dates: '20270124/20270125',
+        dates: '20270121/20270122',
         details:
           'We request the pleasure of your gracious presence and blessing at the wedding ceremony of Sumer & Lynda Varte.',
         location: 'Borigon Baptist Church',
@@ -31,23 +31,23 @@ const EVENTS: CalendarEventConfig[] = [
       'https://outlook.live.com/calendar/0/deeplink/compose?' +
       new URLSearchParams({
         subject: 'Wedding Ceremony: Sumer & Lynda Varte',
-        startdt: '2027-01-24',
-        enddt: '2027-01-25',
+        startdt: '2027-01-21',
+        enddt: '2027-01-22',
         allday: 'true',
         body: 'We request the pleasure of your gracious presence and blessing at the wedding ceremony of Sumer & Lynda Varte.',
         location: 'Borigon Baptist Church',
       }).toString(),
-    icsFilename: 'Sumer-Lynda-Wedding-Ceremony-24Jan2027.ics',
+    icsFilename: 'Sumer-Lynda-Wedding-Ceremony-21Jan2027.ics',
     icsContent: [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
       'PRODID:-//Sumer & Lynda Varte//Wedding Ceremony//EN',
       'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT',
-      'UID:sumer-lynda-ceremony-20270124@wedding',
-      'DTSTAMP:20261222T040000Z',
-      'DTSTART;VALUE=DATE:20270124',
-      'DTEND;VALUE=DATE:20270125',
+      'UID:sumer-lynda-ceremony-20270121@wedding',
+      'DTSTAMP:20261223T160000Z',
+      'DTSTART;VALUE=DATE:20270121',
+      'DTEND;VALUE=DATE:20270122',
       'SUMMARY:Wedding Ceremony: Sumer & Lynda Varte',
       'DESCRIPTION:We request the pleasure of your gracious presence and blessing at the wedding ceremony.',
       'LOCATION:Borigon Baptist Church',
@@ -85,7 +85,7 @@ const EVENTS: CalendarEventConfig[] = [
       'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT',
       'UID:sumer-lynda-reception-20270121@wedding',
-      'DTSTAMP:20261222T040000Z',
+      'DTSTAMP:20261223T160000Z',
       'DTSTART:20270121T053000Z',
       'DTEND:20270121T113000Z',
       'SUMMARY:Wedding Reception: Sumer & Lynda Varte',
@@ -114,7 +114,7 @@ export const CalendarSection: React.FC = () => {
   };
 
   return (
-    <section className="px-5 py-6">
+    <section className="px-4 py-6 sm:px-5">
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -125,8 +125,8 @@ export const CalendarSection: React.FC = () => {
         <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-[#C5A059]/40 bg-[#F8F4EC]">
           <CalendarPlus className="h-4.5 w-4.5 text-[#14213D]" />
         </div>
-        <p className="text-[10.5px] font-semibold tracking-[0.26em] text-[#C5A059] uppercase">
-          Save The Dates
+        <p className="text-[10.5px] font-semibold tracking-[0.24em] text-[#C5A059] uppercase">
+          Save The Date
         </p>
         <h2 className="mt-1 font-serif text-[26px] font-medium text-[#14213D]">
           Add to Calendar
@@ -143,7 +143,7 @@ export const CalendarSection: React.FC = () => {
                 : 'text-[#14213D]/70 hover:text-[#14213D]'
             }`}
           >
-            Ceremony (24 Jan)
+            Ceremony (21 Jan)
           </button>
           <button
             type="button"

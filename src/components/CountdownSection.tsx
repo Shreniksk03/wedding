@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 
-// Wedding Ceremony Date: 24 January 2027 (midnight IST, no ceremony time invented)
-const TARGET_CEREMONY_MS = new Date('2027-01-24T00:00:00+05:30').getTime();
+// Wedding Date: 21 January 2027 (midnight IST)
+const TARGET_CEREMONY_MS = new Date('2027-01-21T00:00:00+05:30').getTime();
 
 interface CountdownState {
   days: number;
@@ -56,7 +56,7 @@ export const CountdownSection: React.FC = () => {
           Counting Down To The Wedding
         </p>
         <h2 className="mt-1.5 font-serif text-[26px] font-medium text-[#14213D]">
-          24 January 2027
+          21 January 2027
         </h2>
 
         {countdown.isZero ? (

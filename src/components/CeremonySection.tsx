@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, ExternalLink, MapPin } from 'lucide-react';
+import { Calendar, MapPin } from 'lucide-react';
 import { FloralDivider, NavyFloralCorner } from './FloralMotifs';
 
 export const CeremonySection: React.FC = () => {
@@ -54,23 +54,13 @@ export const CeremonySection: React.FC = () => {
         <div className="space-y-2.5 text-[14px] text-[#14213D]">
           <div className="flex items-center justify-center gap-2 font-medium">
             <Calendar className="h-4 w-4 shrink-0 text-[#C5A059]" />
-            <span>Date: 24 January 2027</span>
+            <span>Date: 21 January 2027</span>
           </div>
           <div className="flex items-center justify-center gap-2 font-medium">
             <MapPin className="h-4 w-4 shrink-0 text-[#C5A059]" />
-            <span>Venue: Borigon Baptist Church</span>
+            <span>Wedding Venue: Borigon Baptist Church</span>
           </div>
         </div>
-
-        <a
-          href="https://www.google.com/maps/search/?api=1&query=Borigon+Baptist+Church"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-[#14213D] px-6 py-3 text-[12px] font-semibold tracking-[0.14em] text-[#FFFDF9] uppercase shadow-[0_8px_22px_rgba(20,33,61,0.22)] transition-transform hover:bg-[#1D2D4E] active:scale-[0.98]"
-        >
-          <span>Get Directions</span>
-          <ExternalLink className="h-3.5 w-3.5 text-[#C5A059]" />
-        </a>
       </motion.div>
     </section>
   );

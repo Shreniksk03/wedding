@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, Clock, ExternalLink, MapPin } from 'lucide-react';
+import { Calendar, Clock, MapPin } from 'lucide-react';
 import { FloralDivider, NavyFloralCorner } from './FloralMotifs';
 
 export const ReceptionSection: React.FC = () => {
@@ -60,19 +60,9 @@ export const ReceptionSection: React.FC = () => {
           </div>
           <div className="flex items-center justify-center gap-2 font-medium">
             <MapPin className="h-4 w-4 shrink-0 text-[#C5A059]" />
-            <span>Venue: Residence, Duwamakha</span>
+            <span>Reception Venue: Residence, Duwamakha</span>
           </div>
         </div>
-
-        <a
-          href="https://www.google.com/maps/search/?api=1&query=Duwamakha"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-6 inline-flex items-center justify-center gap-2 rounded-full border border-[#C5A059] bg-[#FFFDF9] px-6 py-3 text-[12px] font-semibold tracking-[0.14em] text-[#14213D] uppercase transition-colors hover:bg-[#F8F4EC] active:scale-[0.98]"
-        >
-          <span>Get Directions</span>
-          <ExternalLink className="h-3.5 w-3.5 text-[#C5A059]" />
-        </a>
       </motion.div>
     </section>
   );

@@ -166,7 +166,7 @@ export const ScratchHeart: React.FC = () => {
           <div className="flex flex-col items-center justify-center px-4 text-center">
             <Sparkles className="mb-1.5 h-4 w-4 text-[#C5A059]" />
             <span className="font-serif text-[26px] leading-tight font-bold tracking-[0.06em] text-[#14213D]">
-              24 JANUARY
+              21 JANUARY
             </span>
             <span className="mt-0.5 font-serif text-[24px] font-semibold tracking-[0.12em] text-[#C5A059]">
               2027

@@ -33,19 +33,19 @@ export function App() {
         {/* 4. Bride & Groom Reveal */}
         <CoupleReveal isRingLocked={isRingLocked} />
 
-        {/* 5. Scratch to Reveal the Wedding Date (24 JANUARY 2027) */}
+        {/* 5. Scratch to Reveal the Wedding Date (21 JANUARY 2027) */}
         <ScratchHeart />
 
         {/* 6. Our Beautiful Journey */}
         <OurJourney />
 
-        {/* 7. Wedding Ceremony Details (24 January 2027 — Borigon Baptist Church) */}
+        {/* 7. Wedding Ceremony Details (21 January 2027 — Borigon Baptist Church) */}
         <CeremonySection />
 
         {/* 8. Reception Details (21 January 2027 — 11:00 AM - 5:00 PM — Residence, Duwamakha) */}
         <ReceptionSection />
 
-        {/* 9. Live Wedding Countdown (24 January 2027) */}
+        {/* 9. Live Wedding Countdown (21 January 2027) */}
         <CountdownSection />
 
         {/* 10. Add to Calendar (Ceremony & Reception separately) */}
