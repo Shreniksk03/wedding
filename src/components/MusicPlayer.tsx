@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 
 /**
  * Floating Play/Pause pill in the top-right corner.
- * Plays `/audio/romantic-wedding-music.mp3` from start to end in a continuous loop,
+ * Plays `/audio/wedding-song-final-v2.mp3` from start to end in a continuous loop,
  * starting softly on the user's first tap or scroll interaction.
  */
 export const MusicPlayer: React.FC = () => {
@@ -104,7 +104,7 @@ export const MusicPlayer: React.FC = () => {
   };
 
   useEffect(() => {
-    const audio = new Audio('/audio/romantic-wedding-music.mp3');
+    const audio = new Audio('/audio/wedding-song-final-v2.mp3');
     audio.loop = true;
     audio.preload = 'auto';
 
