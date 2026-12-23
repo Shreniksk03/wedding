@@ -2,12 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const CLIP_START_SEC = 0.04;
-const CLIP_END_SEC = 45.04; // 0.04s + 45s
-
 /**
  * Floating Play/Pause pill in the top-right corner.
- * Plays `/audio/romantic-wedding-music.mp3` from 0.04s to 45.04s in a loop,
+ * Plays `/audio/romantic-wedding-music.mp3` from start to end in a continuous loop,
  * starting softly on the user's first tap or scroll interaction.
  */
 export const MusicPlayer: React.FC = () => {
@@ -75,12 +72,6 @@ export const MusicPlayer: React.FC = () => {
 
     if (audioRef.current && !useSynthFallbackRef.current) {
       try {
-        if (
-          audioRef.current.currentTime < CLIP_START_SEC ||
-          audioRef.current.currentTime >= CLIP_END_SEC
-        ) {
-          audioRef.current.currentTime = CLIP_START_SEC;
-        }
         audioRef.current.volume = 0.45;
         await audioRef.current.play();
         return;
@@ -114,37 +105,13 @@ export const MusicPlayer: React.FC = () => {
 
   useEffect(() => {
     const audio = new Audio('/audio/romantic-wedding-music.mp3');
+    audio.loop = true;
     audio.preload = 'auto';
-
-    const handleLoadedMetadata = () => {
-      if (audio.currentTime < CLIP_START_SEC) {
-        audio.currentTime = CLIP_START_SEC;
-      }
-    };
-
-    const handleTimeUpdate = () => {
-      if (audio.currentTime >= CLIP_END_SEC) {
-        audio.currentTime = CLIP_START_SEC;
-        if (isPlayingRef.current) {
-          void audio.play();
-        }
-      }
-    };
-
-    const handleEnded = () => {
-      audio.currentTime = CLIP_START_SEC;
-      if (isPlayingRef.current) {
-        void audio.play();
-      }
-    };
 
     const handleError = () => {
       useSynthFallbackRef.current = true;
     };
 
-    audio.addEventListener('loadedmetadata', handleLoadedMetadata);
-    audio.addEventListener('timeupdate', handleTimeUpdate);
-    audio.addEventListener('ended', handleEnded);
     audio.addEventListener('error', handleError);
     audioRef.current = audio;
 
@@ -162,9 +129,6 @@ export const MusicPlayer: React.FC = () => {
       window.removeEventListener('pointerdown', handleFirstInteraction);
       window.removeEventListener('scroll', handleFirstInteraction);
       window.removeEventListener('touchstart', handleFirstInteraction);
-      audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
-      audio.removeEventListener('timeupdate', handleTimeUpdate);
-      audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('error', handleError);
       audio.pause();
       stopSynth();
