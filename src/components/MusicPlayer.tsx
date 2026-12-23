@@ -2,145 +2,71 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { motion } from 'framer-motion';
 
+const AUDIO_SRC = '/wedding-song-final-v3.mp3?v=3';
+
 /**
  * Floating Play/Pause pill in the top-right corner.
- * Plays `/audio/wedding-song-final-v2.mp3` from start to end in a continuous loop,
- * starting softly on the user's first tap or scroll interaction.
+ * Uses a single declarative <audio> element pointing to `/wedding-song-final-v3.mp3?v=3`.
+ * Starts playback only on explicit user tap/click (Android Chrome compliant).
  */
 export const MusicPlayer: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(false);
-  const hasInteractedRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const useSynthFallbackRef = useRef(false);
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const synthTimerRef = useRef<number | null>(null);
-  const isPlayingRef = useRef(false);
 
-  const stopSynth = () => {
-    if (synthTimerRef.current !== null) {
-      window.clearInterval(synthTimerRef.current);
-      synthTimerRef.current = null;
-    }
-  };
-
-  const startSynth = () => {
+  const playAudio = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
     try {
-      const AudioContextClass =
-        window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioContextClass) return;
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new AudioContextClass();
-      }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') {
-        void ctx.resume();
-      }
-
-      const notes = [349.23, 440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 392.0];
-      let step = 0;
-
-      const playNote = () => {
-        if (!isPlayingRef.current || !audioCtxRef.current) return;
-        const now = audioCtxRef.current.currentTime;
-        const osc = audioCtxRef.current.createOscillator();
-        const gain = audioCtxRef.current.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(notes[step % notes.length], now);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.045, now + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
-
-        osc.connect(gain);
-        gain.connect(audioCtxRef.current.destination);
-        osc.start(now);
-        osc.stop(now + 1.95);
-        step += 1;
-      };
-
-      stopSynth();
-      playNote();
-      synthTimerRef.current = window.setInterval(playNote, 680);
+      audio.volume = 0.45;
+      await audio.play();
+      setIsPlaying(true);
     } catch {
-      // Ignore Web Audio errors on restricted devices
+      // If browser blocks playback, keep state as off so user can tap Music On
+      setIsPlaying(false);
     }
   };
 
-  const startPlayback = async () => {
-    isPlayingRef.current = true;
-    setIsPlaying(true);
-
-    if (audioRef.current && !useSynthFallbackRef.current) {
-      try {
-        audioRef.current.volume = 0.45;
-        await audioRef.current.play();
-        return;
-      } catch {
-        useSynthFallbackRef.current = true;
-      }
-    }
-
-    if (useSynthFallbackRef.current) {
-      startSynth();
-    }
-  };
-
-  const pausePlayback = () => {
-    isPlayingRef.current = false;
+  const pauseAudio = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.pause();
     setIsPlaying(false);
-    if (audioRef.current) {
-      audioRef.current.pause();
-    }
-    stopSynth();
   };
 
-  const togglePlay = () => {
-    hasInteractedRef.current = true;
+  const togglePlay = (e: React.MouseEvent) => {
+    e.stopPropagation();
     if (isPlaying) {
-      pausePlayback();
+      pauseAudio();
     } else {
-      void startPlayback();
+      void playAudio();
     }
   };
 
   useEffect(() => {
-    const audio = new Audio('/audio/wedding-song-final-v2.mp3');
-    audio.loop = true;
-    audio.preload = 'auto';
+    const audio = audioRef.current;
+    if (!audio) return;
 
-    const handleError = () => {
-      useSynthFallbackRef.current = true;
-    };
+    const onPlay = () => setIsPlaying(true);
+    const onPause = () => setIsPlaying(false);
 
-    audio.addEventListener('error', handleError);
-    audioRef.current = audio;
-
-    const handleFirstInteraction = () => {
-      if (hasInteractedRef.current) return;
-      hasInteractedRef.current = true;
-      void startPlayback();
-    };
-
-    window.addEventListener('pointerdown', handleFirstInteraction, { once: true, passive: true });
-    window.addEventListener('scroll', handleFirstInteraction, { once: true, passive: true });
-    window.addEventListener('touchstart', handleFirstInteraction, { once: true, passive: true });
+    audio.addEventListener('play', onPlay);
+    audio.addEventListener('pause', onPause);
 
     return () => {
-      window.removeEventListener('pointerdown', handleFirstInteraction);
-      window.removeEventListener('scroll', handleFirstInteraction);
-      window.removeEventListener('touchstart', handleFirstInteraction);
-      audio.removeEventListener('error', handleError);
+      audio.removeEventListener('play', onPlay);
+      audio.removeEventListener('pause', onPause);
       audio.pause();
-      stopSynth();
-      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
-        void audioCtxRef.current.close();
-      }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <div className="fixed top-4 right-4 z-50 md:right-[calc(50%-215px+16px)]">
+      <audio
+        ref={audioRef}
+        src={AUDIO_SRC}
+        loop
+        preload="metadata"
+      />
       <motion.button
         type="button"
         onClick={togglePlay}
